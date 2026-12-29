@@ -32,10 +32,9 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter create --platforms=ios --org com.diamond calca_temp
+      - run: flutter create --platforms=ios --org com.diamond .
       - run: |
-          cp -R calca_temp/ios .
-          rm -rf calca_temp
+          test -f ios/Podfile
           sed -i '' "s/^# platform :ios, .*/platform :ios, '15.5'/" ios/Podfile
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*/IPHONEOS_DEPLOYMENT_TARGET = 15.5/g' ios/Runner.xcodeproj/project.pbxproj
           flutter pub get
