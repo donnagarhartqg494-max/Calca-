@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   digital_ink_recognition_mlkit: ^0.1.1
+  http: ^1.2.2
 
 dev_dependencies:
   flutter_test:
