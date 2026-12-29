@@ -1,0 +1,6 @@
+name = "calca-diamy"
+main = "src/index.ts"
+compatibility_date = "2026-12-29"
+
+[ai]
+binding = "AI"
