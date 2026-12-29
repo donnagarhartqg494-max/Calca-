@@ -22,6 +22,7 @@ class _HandwritingPageState extends State<HandwritingPage> {
   bool _busy = false;
   String _status = 'Загружаю модель распознавания…';
   String _answer = '';
+  List<String> _alternatives = [];
 
   @override
   void initState() { super.initState(); _initRecognizer(); }
@@ -49,7 +50,7 @@ class _HandwritingPageState extends State<HandwritingPage> {
   void _end() { _active = null; }
 
   void _clear() {
-    setState(() { _strokes.clear(); _active = null; _expression.clear(); _answer = ''; _status = 'Поле очищено'; });
+    setState(() { _strokes.clear(); _active = null; _expression.clear(); _answer = ''; _alternatives = []; _status = 'Поле очищено'; });
   }
 
   Future<void> _recognize() async {
@@ -69,12 +70,24 @@ class _HandwritingPageState extends State<HandwritingPage> {
       final candidates = await _recognizer!.recognize(ink, context: context);
       if (!mounted) return;
       if (candidates.isEmpty) {
-        setState(() => _status = 'Не распознано. Попробуй написать крупнее и разборчивее.');
-      } else {
         setState(() {
-          _expression.text = _normalize(candidates.first.text);
+          _alternatives = [];
+          _status = 'Не распознано. Попробуй написать крупнее и разборчивее.';
+        });
+      } else {
+        final options = candidates
+            .map((candidate) => _normalize(candidate.text))
+            .where((text) => text.isNotEmpty)
+            .toSet()
+            .take(5)
+            .toList();
+        setState(() {
+          _alternatives = options;
+          _expression.text = options.first;
           _answer = '';
-          _status = 'Проверь выражение — его можно исправить вручную.';
+          _status = options.length > 1
+              ? 'Выбери правильный вариант или исправь его вручную.'
+              : 'Проверь выражение — его можно исправить вручную.';
         });
       }
     } catch (_) {
@@ -142,6 +155,28 @@ class _HandwritingPageState extends State<HandwritingPage> {
           style: const TextStyle(color: Colors.white, fontSize: 22),
           decoration: InputDecoration(labelText: 'Распознанное выражение', labelStyle: const TextStyle(color: Colors.white54), filled: true, fillColor: _panel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none)),
         ),
+        if (_alternatives.length > 1) ...[
+          const SizedBox(height: 8),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text('Другие варианты распознавания', style: TextStyle(color: Colors.white54, fontSize: 12)),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: _alternatives.map((option) => ChoiceChip(
+              label: Text(option, style: TextStyle(color: _expression.text == option ? _bg : Colors.white)),
+              selected: _expression.text == option,
+              selectedColor: _cyan,
+              backgroundColor: _panel,
+              onSelected: (_) => setState(() {
+                _expression.text = option;
+                _answer = '';
+              }),
+            )).toList(),
+          ),
+        ],
         const SizedBox(height: 10),
         SizedBox(height: 52, child: FilledButton(onPressed: _expression.text.trim().isEmpty ? null : _solve, style: FilledButton.styleFrom(backgroundColor: _cyan, foregroundColor: _bg), child: const Text('РЕШИТЬ'))),
         if (_answer.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: _panel, borderRadius: BorderRadius.circular(16)), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text('Ответ', style: TextStyle(color: Colors.white60)), Text(_answer, style: const TextStyle(color: _cyan, fontSize: 28, fontWeight: FontWeight.bold))]))),
