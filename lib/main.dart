@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'handwriting_page.dart';
 
 void main() => runApp(const CalcaApp());
 
@@ -185,7 +186,17 @@ class _CalculatorPageState extends State<CalculatorPage> {
       appBar: AppBar(
         backgroundColor: bg,
         title: const Text('calca', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.2)),
-        actions: [IconButton(tooltip: 'История', icon: const Icon(Icons.history, color: cyan), onPressed: showHistory)],
+        actions: [
+          IconButton(
+            tooltip: 'Решить от руки',
+            icon: const Icon(Icons.draw_rounded, color: cyan),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const HandwritingPage()),
+            ),
+          ),
+          IconButton(tooltip: 'История', icon: const Icon(Icons.history, color: cyan), onPressed: showHistory),
+        ],
       ),
       body: SafeArea(
         child: Padding(
