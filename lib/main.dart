@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'handwriting_page.dart';
+import 'ai_page.dart';
 
 void main() => runApp(const CalcaApp());
 
@@ -187,6 +188,14 @@ class _CalculatorPageState extends State<CalculatorPage> {
         backgroundColor: bg,
         title: const Text('calca', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.2)),
         actions: [
+          IconButton(
+            tooltip: 'DIAMY AI',
+            icon: const Icon(Icons.auto_awesome_rounded, color: cyan),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const DiamyPage()),
+            ),
+          ),
           IconButton(
             tooltip: 'Решить от руки',
             icon: const Icon(Icons.draw_rounded, color: cyan),
