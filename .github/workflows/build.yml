@@ -19,6 +19,7 @@ jobs:
           rm -rf calca_temp
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts
           flutter pub get
+          dart run flutter_launcher_icons
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
@@ -38,6 +39,7 @@ jobs:
           sed -i '' "s/^# platform :ios, .*/platform :ios, '15.5'/" ios/Podfile
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*/IPHONEOS_DEPLOYMENT_TARGET = 15.5/g' ios/Runner.xcodeproj/project.pbxproj
           flutter pub get
+          dart run flutter_launcher_icons
       - run: flutter build ios --release --no-codesign
       - run: |
           mkdir -p Payload
