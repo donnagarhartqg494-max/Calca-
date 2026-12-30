@@ -13,14 +13,14 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter create --platforms=android --org com.diamond calca_temp
-      - run: |
-          cp -R calca_temp/android .
-          rm -rf calca_temp
+      - name: Generate Android and iOS platform projects
+        run: flutter create --platforms=android,ios --org com.diamond .
+      - name: Build Android APK
+        run: |
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts
           flutter pub get
           dart run flutter_launcher_icons
-      - run: flutter build apk --release
+          flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: calca-android-apk
@@ -33,15 +33,17 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter create --platforms=ios --org com.diamond .
-      - run: |
-          test -f ios/Podfile
+      - name: Generate Android and iOS platform projects
+        run: flutter create --platforms=android,ios --org com.diamond .
+      - name: Prepare and build iOS
+        run: |
           sed -i '' "s/^# platform :ios, .*/platform :ios, '15.5'/" ios/Podfile
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*/IPHONEOS_DEPLOYMENT_TARGET = 15.5/g' ios/Runner.xcodeproj/project.pbxproj
           flutter pub get
           dart run flutter_launcher_icons
-      - run: flutter build ios --release --no-codesign
-      - run: |
+          flutter build ios --release --no-codesign
+      - name: Package unsigned IPA
+        run: |
           mkdir -p Payload
           cp -R build/ios/iphoneos/Runner.app Payload/
           /usr/bin/zip -r calca-ios-unsigned.ipa Payload
